@@ -1,0 +1,63 @@
+---
+import type { GroupedBarLayout } from './layout';
+
+interface Props {
+  layout: GroupedBarLayout;
+  uid: string;
+  summary: string;
+}
+
+const { layout, uid, summary } = Astro.props;
+---
+
+<svg class="chart-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} role="group" aria-label={summary} font-size={layout.font}>
+  <defs>
+    <pattern id={`${uid}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatch-line" x1="0" y1="0" x2="0" y2="6" stroke-width="2"></line>
+    </pattern>
+  </defs>
+  {
+    layout.grids.map((grid) => (
+      <line class="grid" x1={grid.x} y1={grid.y1} x2={grid.x} y2={grid.y2}></line>
+    ))
+  }
+  <line class="axis" x1={layout.axis.x1} y1={layout.axis.y} x2={layout.axis.x2} y2={layout.axis.y}></line>
+  {
+    layout.ticks.map((tick) => (
+      <text class="tick" x={tick.x} y={tick.y} text-anchor="middle">
+        {tick.label}
+      </text>
+    ))
+  }
+  <text class="axis-title" x={layout.xLabel.x} y={layout.xLabel.y} text-anchor="middle">{layout.xLabel.text}</text>
+  {
+    layout.groups.map((group) => (
+      <g>
+        <text class="group-label" x={group.labelX} y={group.labelY} text-anchor={group.anchor}>
+          {group.label}
+        </text>
+        {group.bars.map((bar) => (
+          <g class="mark" data-mark data-series={bar.series} data-tip={JSON.stringify(bar.tip)}>
+            <rect class:list={['bar', `s-${bar.swatch}`]} x={bar.x} y={bar.y} width={bar.w} height={bar.h} rx="2"></rect>
+            {bar.tone === 'hatch' && (
+              <rect x={bar.x} y={bar.y} width={bar.w} height={bar.h} rx="2" fill={`url(#${uid}-hatch)`} pointer-events="none"></rect>
+            )}
+            <text class="end-label" x={bar.endX} y={bar.endY} aria-hidden="true">
+              {bar.endLabel}
+            </text>
+            <rect
+              class="hit"
+              x={bar.hitX}
+              y={bar.hitY}
+              width={bar.hitW}
+              height={bar.hitH}
+              tabindex="0"
+              role="img"
+              aria-label={bar.aria}
+            ></rect>
+          </g>
+        ))}
+      </g>
+    ))
+  }
+</svg>

@@ -1,0 +1,197 @@
+---
+import Post from '../../layouts/Post.astro';
+import GroupedBarChart from '../../components/charts/GroupedBarChart.astro';
+import ScatterPlot from '../../components/charts/ScatterPlot.astro';
+import StackedBarChart from '../../components/charts/StackedBarChart.astro';
+import { armScatter, policyScatter, routerSplitChart, webLookup } from '../../components/charts/cost-router';
+
+export const meta = {
+  title: 'What does a right answer cost?',
+  date: '2026-12-08',
+  description:
+    'I spent $9.46276 of API credits finding out what a correct answer costs on Perplexity’s APIs, and whether a router can make it cheaper.',
+  kind: 'essay',
+} as const;
+---
+
+<Post meta={meta}>
+  <p>I marked a correct answer as wrong.</p>
+
+  <p>The question asked for a month. The model said “March”. My grader wanted the number 3. So it failed, and I almost believed it.</p>
+
+  <p>That was the first full pass of an experiment I ran on December 7, 2026, and it taught me more than most of what came after. I will get to why. First, the question.</p>
+
+  <p>Here’s the thing. Every pricing page tells you the cost per token. That’s what we all compare. But I don’t pay for tokens because I like tokens. I pay for answers, and only the correct ones are worth anything. So the number I actually care about is the cost per correct output. Nobody publishes that one, so I decided to measure it.</p>
+
+  <p>I wanted to know what a <em>successful</em> call costs on Perplexity’s APIs. Not a call. A call that gets the answer right. And then a follow-up: if I log every result, can I use the log to pick the cheapest model for each kind of task?</p>
+
+  <p>So I gave myself $25, a pile of tasks, and a long evening.</p>
+
+  <h2>1. I was the bug</h2>
+
+  <p>Let me define two words before we go on, because the whole post leans on them.</p>
+
+  <p>An <strong>arm</strong> is an endpoint, a model, and whether Code Mode is on. <strong>Cost per success</strong> is total cost divided by the number of graded passes. A model that is cheap and wrong a lot is not actually cheap. This number catches that.</p>
+
+  <p>Now, the grader. After my first full pass, several correct answers were failing. A list of passwords where I wanted a count. <code>March</code> where I wanted <code>3</code>. <code>45/7</code>. <code>12√5</code>. A bold <code>32</code> followed by two paragraphs of explanation.</p>
+
+  <p>The models were fine. My grader was reading formatting, not answers.</p>
+
+  <p>So I fixed it. The numeric grader now looks for a <code>Final answer:</code> line first, then a bold value, then an <code>Answer:</code> line. It evaluates simple fractions and surds. I re-graded the saved answers without calling the API, and kept the old verdicts in a field called <code>grade_v1</code>.</p>
+
+  <p>Here is the part I want you to see. I counted afterwards. 747 rows carry an old verdict. 105 of them changed. All 105 went from fail to pass. None went the other way.</p>
+
+  <p>That is exactly what fixing format bugs looks like. It is also exactly what a person nudging the scoreboard in his own favour looks like. I cannot prove which one you are looking at, so I am telling you now and I will put it in the limitations too.</p>
+
+  <h2>2. 40 tasks, 10 arms, and a very polite budget guard</h2>
+
+  <p>Here is the setup, in case you want to run it yourself.</p>
+
+  <ul>
+    <li><strong>Account:</strong> usage tier 0. One provider. Only tier-0 models.</li>
+    <li><strong>Tasks:</strong> 40, in four groups of ten. Web lookups, multi-step calculations, structured code, and no-search reasoning. The right answers are frozen in a file.</li>
+    <li><strong>Grid:</strong> every task, on every arm that can do it, three times.</li>
+    <li><strong>Models:</strong> <code>google/gemini-3.8-flash</code>, <code>perplexity/glm-5.3</code>, <code>perplexity/glm-5.3-flash</code> and <code>xai/grok-4.7</code> on the Agent API. <code>perplexity/glm-5.3-flash</code> and <code>perplexity/deepseek-v4.1-flash</code> on the Orchestrator API, for tasks that need no search.</li>
+    <li><strong>Budget:</strong> $25 cap, with a guard that refuses to start a call that would cross it.</li>
+  </ul>
+
+  <p>Two other things went wrong. My calibration run sent two requests at a time and collected 107 HTTP 429s. The API was telling me to slow down. 107 times. So now it is one request at a time, and I am a calmer person.</p>
+
+  <p>And my output cap was 2,048 tokens, which cut off <code>calc-compound</code> before the number was written. Now it is 4,096.</p>
+
+  <p>The guard mostly worked. One call that had already been reserved finished over the line anyway. Even Spiderman misses a web sometimes. Total recorded spend: $9.46276, across 794 attempts.</p>
+
+  <h2>3. Same pass rate, 5.4 times the bill</h2>
+
+  <p>Web lookups are where the money goes, so I started there.</p>
+
+  <p>Two arms passed every graded web trial with Code Mode off. <code>perplexity/glm-5.3-flash</code> passed 30 of 30 and cost <strong>$0.013110</strong> per success. <code>xai/grok-4.7</code> passed 29 of 29 and cost <strong>$0.071163</strong>.</p>
+
+  <p>Same score. One cost 5.4 times as much. (That ratio is my own division of the two numbers.)</p>
+
+  <p>I will admit it. If you had asked me before, I would have guessed the bigger, pricier model earns its price on search. On this task set, it did not earn it. It matched a model that cost less than a fifth as much.</p>
+
+  <GroupedBarChart {...webLookup} />
+
+  <h2>4. Code Mode did not pick a side</h2>
+
+  <p>Code Mode lets the model write a small program to do the searching and filtering. I expected one answer from it. I got two.</p>
+
+  <p>Pooled over all four models on web tasks:</p>
+
+  <ul>
+    <li>Code Mode off: 119 of 119 passed, 3.05 searches per answer, $0.038983 per success.</li>
+    <li>Code Mode on: 111 of 118 passed, 4.49 searches per answer, $0.029628 per success.</li>
+  </ul>
+
+  <p>Cheaper, but it got more answers wrong. And look at who got cheaper.</p>
+
+  <p>It cut the bill for <code>glm-5.3</code>, from $0.049337 to $0.028280. It cut it for <code>grok-4.7</code>, from $0.071163 to $0.045332. But for <code>gemini-3.8-flash</code> it went up, from $0.023395 to $0.027703. And for <code>glm-5.3-flash</code> it went up from $0.013110 to $0.015340, with only 24 of 30 passing.</p>
+
+  <p>All 7 of the Code Mode failures were empty answers marked <code>incomplete</code>. I checked the log to be sure. That smells like the model running out of steps or tokens, but I did not test it, so I will not claim it.</p>
+
+  <p>Here is something I noticed while writing this. Mean input tokens per web task were lower with Code Mode on for every model. For <code>glm-5.3</code> it went from 34,786 to 15,584. (I computed that from the raw log. It is not in the repo’s reports.) So fewer tokens read, and still not always cheaper. Why? I do not know. That is the next experiment.</p>
+
+  <ScatterPlot {...armScatter} />
+
+  <h2>5. Then I let the log pick the models</h2>
+
+  <p>Now the follow-up question. Could the log choose for me?</p>
+
+  <p>I built the simplest router I could defend. For each task, it looks at the <em>other</em> tasks in the same group. It keeps the arms that pass at least 90% of them. Of those, it picks the cheapest per success. If nothing clears 90%, it falls back to the best pass rate and says so. It never sees the task it is about to answer. No second live call, no clever escalation. Just a replay of what I already recorded.</p>
+
+  <p>Here is how it did, with the baselines next to it:</p>
+
+  <ul>
+    <li><strong>Router:</strong> 110 of 120 passed, $0.004130 per success.</li>
+    <li><strong>Oracle</strong> (the cheapest passing arm on each trial, picked with hindsight): 120 of 120, $0.002970.</li>
+    <li><strong><code>gemini-3.8-flash</code>, Code Mode off:</strong> 114 of 120, $0.008950.</li>
+    <li><strong><code>perplexity/glm-5.3</code>, Code Mode off:</strong> 116 of 120, $0.014788.</li>
+    <li><strong><code>perplexity/glm-5.3-flash</code>, Code Mode off:</strong> 107 of 120, $0.003987.</li>
+  </ul>
+
+  <p>So the router is about 2.2 times cheaper per success than <code>gemini-3.8-flash</code>, and about 3.6 times cheaper than <code>glm-5.3</code>. (My divisions again.) It pays for that in correct answers: 110, against 114 and 116.</p>
+
+  <p>And here is the honest part. The router is <strong>not</strong> cheaper than the cheapest paid arm. <code>glm-5.3-flash</code> alone sits at $0.003987. The router is at $0.004130 and passes three more trials, 110 against 107. Is three more in 120 real? The intervals say I cannot tell. I computed the router’s 95% Wilson interval as 0.8534 to 0.9541. The repo’s interval for <code>gemini-3.8-flash</code> is 0.8952 to 0.9769. They overlap a lot.</p>
+
+  <ScatterPlot {...policyScatter} />
+
+  <h2>6. Half the router ran on a coupon</h2>
+
+  <p>I split the router’s 120 trials by what it actually chose. Two things jumped out.</p>
+
+  <p>First, about 87% of its spend, $0.39330 of $0.45431, came from one decision: web lookups go to <code>perplexity/glm-5.3-flash</code> with Code Mode off. That is 30 trials, all passed. The rest of the router is rounding.</p>
+
+  <p>Second, 60 of its 120 trials ran on the Orchestrator models. They are $0 per million tokens on that endpoint <strong>through 2026-12-15</strong>. That is a promotion, not a price. I cannot tell you what <code>deepseek-v4.1-flash</code> costs after that, because the page I read does not say.</p>
+
+  <p>One slice I can measure. I replayed the 30 no-search reasoning trials on the paid Agent <code>glm-5.3-flash</code> instead. It passed 30 of 30 for $0.004140 in total. Tiny money. But a real number instead of a zero.</p>
+
+  <p>All 10 of the router’s mistakes were in two groups: 7 in multi-step calculations and 3 in structured code. On 7 of the 10 calculation tasks, no arm cleared the 90% bar for the other tasks. Those picks are fallbacks, which is a polite way of saying guesses.</p>
+
+  <StackedBarChart {...routerSplitChart} />
+
+  <h2>7. What I am not sure about</h2>
+
+  <p>I would rather you hear this from me.</p>
+
+  <ul>
+    <li><strong>Small samples.</strong> 40 tasks, 3 repeats. Each group is 30 trials per arm. The intervals are wide.</li>
+    <li><strong>One provider, tier 0.</strong> I say nothing about these models anywhere else.</li>
+    <li><strong>Moving goalposts.</strong> I fixed the graders after repeat 1. The 105 flips above are the evidence. Fair or not, you should know.</li>
+    <li><strong>Truncation.</strong> 31 latest cells have an empty answer. 23 hit the 4,096 cap, 5 hit the old 2,048 cap, 3 hit neither. Some of what I call a failure is a cut-off, not a wrong answer.</li>
+    <li><strong>Noisy repeats.</strong> 31 of 259 task-arm pairs disagreed with themselves across repeats, across 18 of 40 tasks. And 22 of the 40 tasks passed on every arm, so they tell the arms apart not at all.</li>
+    <li><strong>Missing cells.</strong> 5 cells have no result. Three <code>grok-4.7</code> cells were never run when the $9.40 guard stopped the run. Two timed out. Two of the <code>grok-4.7</code> rows have no recorded cost, so its cost is understated.</li>
+    <li><strong>Orchestrator costs are estimates.</strong> Those responses carry token counts, not a cost, so I priced them from the published rates.</li>
+    <li><strong>Offline replay.</strong> The router never saw a fresh task. It never made a live call.</li>
+  </ul>
+
+  <h2>8. Where this is useful</h2>
+
+  <p>If you made it this far, here is where I think it changes a decision.</p>
+
+  <p><strong>Products.</strong> Anything that calls a search-enabled agent for every question: an internal “ask the web” assistant, a research feed, a competitor tracker. Also tools where some questions need live facts and others are pure reasoning or code. In my log those two kinds of request cost orders of magnitude apart.</p>
+
+  <p><strong>Workflows.</strong> Three places:</p>
+
+  <ol>
+    <li>The spot in your code that picks a model. Log cost and a pass or fail for each request for a week. Then work out cost per success per task type before you choose a default.</li>
+    <li>Your nightly eval run. Test Code Mode on and off for every model you use. Here, the sign of the effect depended on the model.</li>
+    <li>Your budget guard. Reserve against observed cost for the same arm, not a planning estimate. My estimate assumed one search per task. Real answers averaged 3.05 searches with Code Mode off and 4.49 with it on.</li>
+  </ol>
+
+  <p><strong>Who benefits.</strong> Engineers and small teams paying for inference out of a fixed budget. You do not need a big study. My entire experiment cost $9.46276.</p>
+
+  <p><strong>If this, then that.</strong></p>
+
+  <ul>
+    <li>If most of your traffic is web lookups, compare on cost per success, not the rate card. I saw $0.013110 against $0.071163 for the same 100% pass rate.</li>
+    <li>If you use <code>glm-5.3</code> or <code>grok-4.7</code> for search, try Code Mode. It cut cost per success for both in my log.</li>
+    <li>If you use <code>glm-5.3-flash</code> or <code>gemini-3.8-flash</code> for search, test before switching it on. It raised cost for both.</li>
+    <li>If you run plain reasoning or short code tasks, a cheap model already looked fine. Agent <code>glm-5.3-flash</code> passed 30 of 30 reasoning trials at $0.000138 per success. Agent <code>perplexity/glm-5.3</code> passed 30 of 30 structured-code trials at $0.002007.</li>
+  </ul>
+
+  <p><strong>When not to bother.</strong> If one model already clears your quality bar at a price you accept, a router is extra machinery for a saving that, in my log, mostly came from a single choice. If your tasks cannot be graded automatically, you need a grader you trust first, and I just spent a section telling you how mine went. Do not plan around the $0 Orchestrator prices after December 15 without checking the current rate. And do not route calculation tasks off my log. Nothing cleared the bar on 7 of those 10.</p>
+
+  <h2>9. Back to March</h2>
+
+  <p>So, what did I learn?</p>
+
+  <p>That the word “success” is doing a lot of work. Before I fixed my grader, I was measuring how well the models matched my formatting. After, I was measuring something closer to what I wanted. Everything above sits on that definition, and I gave you the size of the fix.</p>
+
+  <p>On this task set, the same score cost 5.4 times as much on one arm. Code Mode lowered the bill for some models and raised it for others, and I do not know why yet. A router built from the log was about 2.2 times cheaper than the strongest fixed arm for 4 fewer correct answers in 120, and most of its dollars rode on one web-lookup choice.</p>
+
+  <p>I would not call that a router result yet. I would call it a measurement worth repeating. More tasks. More repeats. A grader I trust. And I would start with Code Mode, because that is the one I cannot explain.</p>
+
+  <p>
+    If you want to poke at it, the repo, the raw log and the charts are at <a href="https://github.com/npsedhain/perplexity-cost-router">github.com/npsedhain/perplexity-cost-router</a>. The analysis and replay commands do not call the API, so they are free:
+  </p>
+
+  <pre><code>{`python -m router analyze
+python -m router evaluate
+python -m router route
+python -m router report`}</code></pre>
+
+  <p>A fresh live run needs a <code>PERPLEXITY_API_KEY</code> and spends real credits. Check the current Orchestrator rates first.</p>
+
+  <p>Until next time, happy coding!</p>
+</Post>

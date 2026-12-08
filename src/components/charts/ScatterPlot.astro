@@ -1,0 +1,44 @@
+---
+// Scatter / dot plot. Points are focusable and labelled on the server. A toggle
+// with `hide` drops one series (Pareto-only, baselines-only) without moving the axes.
+import ChartFrame from './ChartFrame.astro';
+import ScatterSvg from './ScatterSvg.astro';
+import { layoutScatter, type ChartSize } from './layout';
+import type { ChartTable, LegendItem, ScatterPointInput, ToggleSpec } from './types';
+
+interface Props {
+  id: string;
+  caption: string;
+  summary: string;
+  xLabel: string;
+  yLabel: string;
+  xDomain: [number, number];
+  yDomain: [number, number];
+  xTicks: { value: number; label: string }[];
+  yTicks: { value: number; label: string }[];
+  points: ScatterPointInput[];
+  legend?: LegendItem[];
+  toggles?: ToggleSpec[];
+  toggleLabel?: string;
+  table: ChartTable;
+}
+
+const { id, caption, summary, xLabel, yLabel, xDomain, yDomain, xTicks, yTicks, points, legend, toggles, toggleLabel, table } =
+  Astro.props;
+const sizes: ChartSize[] = ['wide', 'narrow'];
+---
+
+<ChartFrame id={id} caption={caption} legend={legend} toggles={toggles} toggleLabel={toggleLabel} table={table} defaultView={toggles?.[0]?.id ?? 'all'}>
+  {
+    sizes.map((size) => (
+      <div class={`chart-size-${size}`} data-reading={size === 'narrow' ? 'skip' : undefined}>
+        <div class="chart-variant" data-variant="all" data-default="yes">
+          <ScatterSvg
+            layout={layoutScatter({ points, size, xDomain, yDomain, xTicks, yTicks, xLabel, yLabel })}
+            summary={summary}
+          />
+        </div>
+      </div>
+    ))
+  }
+</ChartFrame>

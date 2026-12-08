@@ -1,0 +1,53 @@
+---
+// Grouped horizontal bars. One group, several series (Code Mode off / on, for
+// example). Pass `toggles` whose `series` lists filter the bars; each filter is
+// drawn on the server so the lengths stay on the same scale with JS disabled.
+import ChartFrame from './ChartFrame.astro';
+import GroupedBarSvg from './GroupedBarSvg.astro';
+import { layoutGroupedBars, type ChartSize } from './layout';
+import type { BarGroupInput, ChartTable, LegendItem, ToggleSpec } from './types';
+
+interface Props {
+  id: string;
+  caption: string;
+  summary: string;
+  xLabel: string;
+  xMax: number;
+  xTicks: { value: number; label: string }[];
+  groups: BarGroupInput[];
+  legend?: LegendItem[];
+  toggles?: ToggleSpec[];
+  toggleLabel?: string;
+  table: ChartTable;
+}
+
+const { id, caption, summary, xLabel, xMax, xTicks, groups, legend, toggles, toggleLabel, table } = Astro.props;
+const sizes: ChartSize[] = ['wide', 'narrow'];
+const usesSeries = toggles?.some((toggle) => toggle.series) ?? false;
+const views = usesSeries
+  ? toggles!.map((toggle, index) => ({ id: toggle.id, series: toggle.series, isDefault: index === 0 }))
+  : [{ id: 'all', series: undefined as string[] | undefined, isDefault: true }];
+---
+
+<ChartFrame id={id} caption={caption} legend={legend} toggles={toggles} toggleLabel={toggleLabel} table={table} defaultView={toggles?.[0]?.id ?? 'all'}>
+  {
+    sizes.map((size) => (
+      <div class={`chart-size-${size}`} data-reading={size === 'narrow' ? 'skip' : undefined}>
+        {views.map((view) => (
+          <div
+            class="chart-variant"
+            data-variant={view.id}
+            data-default={view.isDefault ? 'yes' : undefined}
+            data-reading={size === 'wide' && !view.isDefault ? 'skip' : undefined}
+          >
+            <GroupedBarSvg
+              layout={layoutGroupedBars({ groups, size, xMax, xTicks, xLabel, series: view.series })}
+              uid={`${id}-${size}-${view.id}`}
+              summary={summary}
+            />
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</ChartFrame>
