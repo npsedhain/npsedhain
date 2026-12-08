@@ -1,0 +1,324 @@
+/* Editorial charts. Colors ride the site theme (paper / ink / persimmon) plus a few
+   series hues defined here so a post can use them without pulling in a chart library.
+   Imported from ChartFrame; global on purpose, because post bodies are re-injected
+   as HTML and would drop scoped style attributes. */
+
+:root {
+  --chart-blue: oklch(0.46 0.12 250);
+  --chart-slate: oklch(0.55 0.04 250);
+  --chart-teal: oklch(0.48 0.09 175);
+  --chart-plum: oklch(0.5 0.13 340);
+}
+
+.dark {
+  --chart-blue: oklch(0.78 0.09 250);
+  --chart-slate: oklch(0.78 0.03 250);
+  --chart-teal: oklch(0.82 0.09 175);
+  --chart-plum: oklch(0.78 0.1 340);
+}
+
+.chart {
+  margin: 2.25rem 0 2.5rem;
+}
+
+.chart-canvas {
+  position: relative;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.chart-svg text {
+  pointer-events: none;
+}
+
+.chart-size-narrow {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .chart-size-wide {
+    display: none;
+  }
+  .chart-size-narrow {
+    display: block;
+  }
+}
+
+.chart-variant {
+  display: none;
+}
+
+.chart-variant[data-default] {
+  display: block;
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.tick,
+.axis-title {
+  fill: var(--muted);
+}
+
+.group-label,
+.end-label,
+.point-label,
+.pill-text {
+  fill: var(--fg);
+}
+
+.leader {
+  stroke: var(--muted);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.hatch-line {
+  stroke: var(--bg);
+}
+
+.ring {
+  fill: var(--bg);
+}
+
+.hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.chart .hit:focus {
+  outline: none;
+}
+
+.chart .hit:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.label-pill {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.s-accent {
+  fill: var(--accent);
+  background-color: var(--accent);
+}
+.s-blue {
+  fill: var(--chart-blue);
+  background-color: var(--chart-blue);
+}
+.s-slate {
+  fill: var(--chart-slate);
+  background-color: var(--chart-slate);
+}
+.s-teal {
+  fill: var(--chart-teal);
+  background-color: var(--chart-teal);
+}
+.s-plum {
+  fill: var(--chart-plum);
+  background-color: var(--chart-plum);
+}
+.s-hollow {
+  fill: var(--bg);
+  stroke: var(--accent);
+  background-color: var(--bg);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-item.is-interactive {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.legend-item.is-interactive:hover,
+.legend-item[aria-pressed='true'] {
+  color: var(--fg);
+}
+
+.swatch {
+  box-sizing: border-box;
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  border-radius: 2px;
+}
+
+.swatch.s-hollow {
+  border: 2px solid var(--accent);
+}
+
+.swatch.is-hatch {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 2px, var(--bg) 2px 4px);
+}
+
+.chart-caption {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.chart-controls {
+  margin: 0 0 0.75rem;
+}
+
+.chart-controls [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chart-controls button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.28rem 0.7rem;
+  color: var(--muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.chart-controls button:hover {
+  color: var(--fg);
+}
+
+.chart-controls button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--fg);
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  max-width: min(18.5rem, calc(100% - 8px));
+  padding: 0.55rem 0.7rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 10px 28px oklch(0 0 0 / 0.12);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.dark .chart-tooltip {
+  box-shadow: 0 10px 28px oklch(0 0 0 / 0.45);
+}
+
+.chart-tip-title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.chart-tooltip dl {
+  margin: 0;
+}
+
+.chart-tooltip dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.chart-tooltip dt {
+  color: var(--muted);
+}
+
+.chart-tooltip dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-details {
+  margin-top: 0.75rem;
+}
+
+.chart-details summary {
+  width: fit-content;
+  color: var(--muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.chart-details summary:hover {
+  color: var(--fg);
+}
+
+.chart-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.55rem;
+}
+
+.chart-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-table th,
+.chart-table td {
+  padding: 0.35rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.chart-table th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.chart-table td.num,
+.chart-table th.num {
+  text-align: right;
+}

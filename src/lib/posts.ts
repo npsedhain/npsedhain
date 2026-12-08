@@ -63,9 +63,59 @@ export function groupByYear(posts: PostEntry[]): { year: string; posts: PostEntr
   return [...groups].map(([year, posts]) => ({ year, posts }));
 }
 
+/**
+ * Drops a whole element (and anything nested in it) marked `data-reading="skip"`.
+ * Charts render a desktop and a narrow copy of the same labels; the duplicate is
+ * skipped so it does not inflate the reading time.
+ */
+function stripReadingSkips(html: string) {
+  const token = 'data-reading="skip"';
+  let out = '';
+  let i = 0;
+  while (i < html.length) {
+    const at = html.indexOf(token, i);
+    if (at === -1) {
+      out += html.slice(i);
+      break;
+    }
+    const tagStart = html.lastIndexOf('<', at);
+    const name = /^<([a-z0-9-]+)/i.exec(html.slice(tagStart))?.[1];
+    if (tagStart < i || !name) {
+      out += html.slice(i, at + token.length);
+      i = at + token.length;
+      continue;
+    }
+    out += html.slice(i, tagStart);
+    const openRe = new RegExp(`<${name}\\b`, 'gi');
+    const closeRe = new RegExp(`</${name}>`, 'gi');
+    let depth = 0;
+    let j = tagStart;
+    while (j < html.length) {
+      openRe.lastIndex = j;
+      closeRe.lastIndex = j;
+      const open = openRe.exec(html);
+      const close = closeRe.exec(html);
+      if (!close) {
+        j = html.length;
+        break;
+      }
+      if (open && open.index < close.index) {
+        depth += 1;
+        j = open.index + open[0].length;
+      } else {
+        depth -= 1;
+        j = close.index + close[0].length;
+        if (depth === 0) break;
+      }
+    }
+    i = j;
+  }
+  return out;
+}
+
 /** Strips tags (and script/style contents) from an HTML string. */
 export function htmlToText(html: string) {
-  return html
+  return stripReadingSkips(html)
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&(amp|lt|gt|quot|#39|apos);/g, (_m, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'" })[e]!)

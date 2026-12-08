@@ -1,0 +1,35 @@
+---
+// Horizontal stacked bars. Segment width is the raw `value` (trials, here).
+// Hatch is a second treatment on top of the series color, for a $0 or incomplete slice.
+import ChartFrame from './ChartFrame.astro';
+import StackedBarSvg from './StackedBarSvg.astro';
+import { layoutStacked, type ChartSize } from './layout';
+import type { ChartTable, LegendItem, StackRowInput } from './types';
+
+interface Props {
+  id: string;
+  caption: string;
+  summary: string;
+  xLabel: string;
+  xMax: number;
+  xTicks: { value: number; label: string }[];
+  rows: StackRowInput[];
+  legend?: LegendItem[];
+  table: ChartTable;
+}
+
+const { id, caption, summary, xLabel, xMax, xTicks, rows, legend, table } = Astro.props;
+const sizes: ChartSize[] = ['wide', 'narrow'];
+---
+
+<ChartFrame id={id} caption={caption} legend={legend} table={table}>
+  {
+    sizes.map((size) => (
+      <div class={`chart-size-${size}`} data-reading={size === 'narrow' ? 'skip' : undefined}>
+        <div class="chart-variant" data-variant="all" data-default="yes">
+          <StackedBarSvg layout={layoutStacked({ rows, size, xMax, xTicks, xLabel })} uid={`${id}-${size}`} summary={summary} />
+        </div>
+      </div>
+    ))
+  }
+</ChartFrame>

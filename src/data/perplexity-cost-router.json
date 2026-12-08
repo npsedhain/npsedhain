@@ -1,0 +1,377 @@
+{
+ "source": "perplexity-cost-router @ e2d290c",
+ "arms_by_cost": [
+  {
+   "label": "agent google/gemini-3.8-flash code_mode=off",
+   "endpoint": "agent",
+   "model": "google/gemini-3.8-flash",
+   "code_mode": "off",
+   "trials": 120,
+   "successes": 114,
+   "pass_rate": 0.95,
+   "wilson_low": 0.8952,
+   "wilson_high": 0.9769,
+   "mean_cost_usd": 0.008502,
+   "cost_per_success_usd": 0.00895,
+   "pareto": true
+  },
+  {
+   "label": "agent google/gemini-3.8-flash code_mode=on",
+   "endpoint": "agent",
+   "model": "google/gemini-3.8-flash",
+   "code_mode": "on",
+   "trials": 30,
+   "successes": 30,
+   "pass_rate": 1.0,
+   "wilson_low": 0.8865,
+   "wilson_high": 1.0,
+   "mean_cost_usd": 0.027703,
+   "cost_per_success_usd": 0.027703,
+   "pareto": true
+  },
+  {
+   "label": "agent perplexity/glm-5.3 code_mode=off",
+   "endpoint": "agent",
+   "model": "perplexity/glm-5.3",
+   "code_mode": "off",
+   "trials": 120,
+   "successes": 116,
+   "pass_rate": 0.9667,
+   "wilson_low": 0.9174,
+   "wilson_high": 0.987,
+   "mean_cost_usd": 0.014295,
+   "cost_per_success_usd": 0.014788,
+   "pareto": true
+  },
+  {
+   "label": "agent perplexity/glm-5.3 code_mode=on",
+   "endpoint": "agent",
+   "model": "perplexity/glm-5.3",
+   "code_mode": "on",
+   "trials": 30,
+   "successes": 29,
+   "pass_rate": 0.9667,
+   "wilson_low": 0.8333,
+   "wilson_high": 0.9941,
+   "mean_cost_usd": 0.027338,
+   "cost_per_success_usd": 0.02828,
+   "pareto": false
+  },
+  {
+   "label": "agent perplexity/glm-5.3-flash code_mode=off",
+   "endpoint": "agent",
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "off",
+   "trials": 120,
+   "successes": 107,
+   "pass_rate": 0.8917,
+   "wilson_low": 0.8234,
+   "wilson_high": 0.9356,
+   "mean_cost_usd": 0.003555,
+   "cost_per_success_usd": 0.003987,
+   "pareto": false
+  },
+  {
+   "label": "agent perplexity/glm-5.3-flash code_mode=on",
+   "endpoint": "agent",
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "on",
+   "trials": 30,
+   "successes": 24,
+   "pass_rate": 0.8,
+   "wilson_low": 0.6269,
+   "wilson_high": 0.905,
+   "mean_cost_usd": 0.012272,
+   "cost_per_success_usd": 0.01534,
+   "pareto": false
+  },
+  {
+   "label": "agent xai/grok-4.7 code_mode=off",
+   "endpoint": "agent",
+   "model": "xai/grok-4.7",
+   "code_mode": "off",
+   "trials": 119,
+   "successes": 115,
+   "pass_rate": 0.9664,
+   "wilson_low": 0.9168,
+   "wilson_high": 0.9869,
+   "mean_cost_usd": 0.025602,
+   "cost_per_success_usd": 0.026047,
+   "pareto": false
+  },
+  {
+   "label": "agent xai/grok-4.7 code_mode=on",
+   "endpoint": "agent",
+   "model": "xai/grok-4.7",
+   "code_mode": "on",
+   "trials": 28,
+   "successes": 28,
+   "pass_rate": 1.0,
+   "wilson_low": 0.8794,
+   "wilson_high": 1.0,
+   "mean_cost_usd": 0.045332,
+   "cost_per_success_usd": 0.045332,
+   "pareto": false
+  },
+  {
+   "label": "orchestrator perplexity/deepseek-v4.1-flash code_mode=off",
+   "endpoint": "orchestrator",
+   "model": "perplexity/deepseek-v4.1-flash",
+   "code_mode": "off",
+   "trials": 90,
+   "successes": 83,
+   "pass_rate": 0.9222,
+   "wilson_low": 0.8481,
+   "wilson_high": 0.9618,
+   "mean_cost_usd": 0.0,
+   "cost_per_success_usd": 0.0,
+   "pareto": true
+  },
+  {
+   "label": "orchestrator perplexity/glm-5.3-flash code_mode=off",
+   "endpoint": "orchestrator",
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "off",
+   "trials": 90,
+   "successes": 79,
+   "pass_rate": 0.8778,
+   "wilson_low": 0.7943,
+   "wilson_high": 0.9304,
+   "mean_cost_usd": 0.0,
+   "cost_per_success_usd": 0.0,
+   "pareto": false
+  }
+ ],
+ "web_lookup": [
+  {
+   "model": "google/gemini-3.8-flash",
+   "code_mode": "off",
+   "trials": 30,
+   "successes": 30,
+   "cost_per_success_usd": 0.023395
+  },
+  {
+   "model": "google/gemini-3.8-flash",
+   "code_mode": "on",
+   "trials": 30,
+   "successes": 30,
+   "cost_per_success_usd": 0.027703
+  },
+  {
+   "model": "perplexity/glm-5.3",
+   "code_mode": "off",
+   "trials": 30,
+   "successes": 30,
+   "cost_per_success_usd": 0.049337
+  },
+  {
+   "model": "perplexity/glm-5.3",
+   "code_mode": "on",
+   "trials": 30,
+   "successes": 29,
+   "cost_per_success_usd": 0.02828
+  },
+  {
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "off",
+   "trials": 30,
+   "successes": 30,
+   "cost_per_success_usd": 0.01311
+  },
+  {
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "on",
+   "trials": 30,
+   "successes": 24,
+   "cost_per_success_usd": 0.01534
+  },
+  {
+   "model": "xai/grok-4.7",
+   "code_mode": "off",
+   "trials": 29,
+   "successes": 29,
+   "cost_per_success_usd": 0.071163
+  },
+  {
+   "model": "xai/grok-4.7",
+   "code_mode": "on",
+   "trials": 28,
+   "successes": 28,
+   "cost_per_success_usd": 0.045332
+  }
+ ],
+ "web_code_mode_pooled": [
+  {
+   "code_mode": "off",
+   "trials": 119.0,
+   "successes": 119.0,
+   "pass_rate": 1.0,
+   "mean_cost_usd": 0.038983277310924366,
+   "mean_searches": 3.0504201680672267,
+   "cost_per_success_usd": 0.038983277310924366
+  },
+  {
+   "code_mode": "on",
+   "trials": 118.0,
+   "successes": 111.0,
+   "pass_rate": 0.940677966101695,
+   "mean_cost_usd": 0.02787016949152542,
+   "mean_searches": 4.491525423728813,
+   "cost_per_success_usd": 0.029627747747747745
+  }
+ ],
+ "router_split": [
+  {
+   "category": "multi-step-calc",
+   "endpoint": "orchestrator",
+   "model": "perplexity/deepseek-v4.1-flash",
+   "code_mode": "off",
+   "trials": 24,
+   "successes": 21,
+   "spend_usd": 0.0
+  },
+  {
+   "category": "multi-step-calc",
+   "endpoint": "agent",
+   "model": "google/gemini-3.8-flash",
+   "code_mode": "off",
+   "trials": 6,
+   "successes": 2,
+   "spend_usd": 0.01472
+  },
+  {
+   "category": "code-structured",
+   "endpoint": "agent",
+   "model": "perplexity/glm-5.3",
+   "code_mode": "off",
+   "trials": 24,
+   "successes": 24,
+   "spend_usd": 0.04629
+  },
+  {
+   "category": "code-structured",
+   "endpoint": "orchestrator",
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "off",
+   "trials": 6,
+   "successes": 3,
+   "spend_usd": 0.0
+  },
+  {
+   "category": "no-search-reasoning",
+   "endpoint": "orchestrator",
+   "model": "perplexity/deepseek-v4.1-flash",
+   "code_mode": "off",
+   "trials": 30,
+   "successes": 30,
+   "spend_usd": 0.0
+  },
+  {
+   "category": "web-lookup",
+   "endpoint": "agent",
+   "model": "perplexity/glm-5.3-flash",
+   "code_mode": "off",
+   "trials": 30,
+   "successes": 30,
+   "spend_usd": 0.3933
+  }
+ ],
+ "policies": [
+  {
+   "policy": "router",
+   "trials": 120,
+   "successes": 110,
+   "pass_rate": 0.9167,
+   "total_cost_usd": 0.45431,
+   "cost_per_success_usd": 0.00413
+  },
+  {
+   "policy": "oracle",
+   "trials": 120,
+   "successes": 120,
+   "pass_rate": 1.0,
+   "total_cost_usd": 0.35643,
+   "cost_per_success_usd": 0.00297
+  },
+  {
+   "policy": "agent google/gemini-3.8-flash code_mode=off",
+   "trials": 120,
+   "successes": 114,
+   "pass_rate": 0.95,
+   "total_cost_usd": 1.02025,
+   "cost_per_success_usd": 0.00895
+  },
+  {
+   "policy": "agent google/gemini-3.8-flash code_mode=on",
+   "trials": 30,
+   "successes": 30,
+   "pass_rate": 1.0,
+   "total_cost_usd": 0.8311,
+   "cost_per_success_usd": 0.027703
+  },
+  {
+   "policy": "agent perplexity/glm-5.3 code_mode=off",
+   "trials": 120,
+   "successes": 116,
+   "pass_rate": 0.9667,
+   "total_cost_usd": 1.71544,
+   "cost_per_success_usd": 0.014788
+  },
+  {
+   "policy": "agent perplexity/glm-5.3 code_mode=on",
+   "trials": 30,
+   "successes": 29,
+   "pass_rate": 0.9667,
+   "total_cost_usd": 0.82013,
+   "cost_per_success_usd": 0.02828
+  },
+  {
+   "policy": "agent perplexity/glm-5.3-flash code_mode=off",
+   "trials": 120,
+   "successes": 107,
+   "pass_rate": 0.8917,
+   "total_cost_usd": 0.4266,
+   "cost_per_success_usd": 0.003987
+  },
+  {
+   "policy": "agent perplexity/glm-5.3-flash code_mode=on",
+   "trials": 30,
+   "successes": 24,
+   "pass_rate": 0.8,
+   "total_cost_usd": 0.36816,
+   "cost_per_success_usd": 0.01534
+  },
+  {
+   "policy": "agent xai/grok-4.7 code_mode=off",
+   "trials": 119,
+   "successes": 115,
+   "pass_rate": 0.9664,
+   "total_cost_usd": null,
+   "cost_per_success_usd": null
+  },
+  {
+   "policy": "agent xai/grok-4.7 code_mode=on",
+   "trials": 28,
+   "successes": 28,
+   "pass_rate": 1.0,
+   "total_cost_usd": 1.26929,
+   "cost_per_success_usd": 0.045332
+  },
+  {
+   "policy": "orchestrator perplexity/deepseek-v4.1-flash code_mode=off",
+   "trials": 90,
+   "successes": 83,
+   "pass_rate": 0.9222,
+   "total_cost_usd": 0.0,
+   "cost_per_success_usd": 0.0
+  },
+  {
+   "policy": "orchestrator perplexity/glm-5.3-flash code_mode=off",
+   "trials": 90,
+   "successes": 79,
+   "pass_rate": 0.8778,
+   "total_cost_usd": 0.0,
+   "cost_per_success_usd": 0.0
+  }
+ ]
+}

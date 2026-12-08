@@ -1,0 +1,92 @@
+---
+import type { ChartTable, LegendItem, ToggleSpec } from './types';
+import './charts.css';
+
+interface Props {
+  id: string;
+  caption: string;
+  toggles?: ToggleSpec[];
+  toggleLabel?: string;
+  legend?: LegendItem[];
+  table?: ChartTable;
+  defaultView?: string;
+}
+
+const { id, caption, toggles, toggleLabel, legend, table, defaultView = 'all' } = Astro.props;
+const numeric = new Set(table?.numeric ?? []);
+---
+
+<figure class="chart not-prose" data-chart data-view={defaultView} id={id}>
+  {
+    toggles && toggles.length > 0 && (
+      <div class="chart-controls" data-chart-controls hidden>
+        <div role="group" aria-label={toggleLabel ?? 'Chart options'}>
+          {toggles.map((toggle, index) => (
+            <button
+              type="button"
+              data-chart-toggle={toggle.id}
+              data-hide={toggle.hide}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {toggle.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  <div class="chart-canvas" data-chart-canvas>
+    <slot />
+    <div class="chart-tooltip" data-chart-tooltip role="tooltip" aria-hidden="true" hidden></div>
+  </div>
+  {
+    legend && legend.length > 0 && (
+      <ul class="chart-legend">
+        {legend.map((item) => (
+          <li>
+            <span class="legend-item" data-legend={item.key}>
+              <span class:list={['swatch', `s-${item.swatch}`, item.hatch && 'is-hatch']} aria-hidden="true" />
+              <span>{item.label}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <figcaption class="chart-caption" id={`${id}-caption`}>{caption}</figcaption>
+  {
+    table && (
+      <details class="chart-details">
+        <summary>Numbers in this chart</summary>
+        <div class="chart-table-wrap">
+          <table class="chart-table">
+            <thead>
+              <tr>
+                {table.headers.map((header, index) => (
+                  <th class:list={[numeric.has(index) && 'num']} scope="col">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row) => (
+                <tr>
+                  {row.map((cell, index) => (
+                    <td class:list={[numeric.has(index) && 'num']}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    )
+  }
+</figure>
+
+<script>
+  import { installCharts } from './enhance';
+
+  installCharts();
+</script>

@@ -1,0 +1,87 @@
+---
+import type { ScatterLayout } from './layout';
+
+interface Props {
+  layout: ScatterLayout;
+  summary: string;
+}
+
+const { layout, summary } = Astro.props;
+---
+
+<svg class="chart-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} role="group" aria-label={summary} font-size={layout.font}>
+  {
+    layout.yGrids.map((grid) => (
+      <line class="grid" x1={grid.x1} y1={grid.y} x2={grid.x2} y2={grid.y}></line>
+    ))
+  }
+  {
+    layout.xGrids.map((grid) => (
+      <line class="grid" x1={grid.x} y1={grid.y1} x2={grid.x} y2={grid.y2}></line>
+    ))
+  }
+  <line class="axis" x1={layout.xAxis.x1} y1={layout.xAxis.y} x2={layout.xAxis.x2} y2={layout.xAxis.y}></line>
+  <line class="axis" x1={layout.yAxis.x} y1={layout.yAxis.y1} x2={layout.yAxis.x} y2={layout.yAxis.y2}></line>
+  {
+    layout.xTicks.map((tick) => (
+      <text class="tick" x={tick.x} y={tick.y} text-anchor="middle">
+        {tick.label}
+      </text>
+    ))
+  }
+  {
+    layout.yTicks.map((tick) => (
+      <text class="tick" x={tick.x} y={tick.y} text-anchor="end">
+        {tick.label}
+      </text>
+    ))
+  }
+  <text class="axis-title" x={layout.xLabel.x} y={layout.xLabel.y} text-anchor="middle">{layout.xLabel.text}</text>
+  <text
+    class="axis-title"
+    x={layout.yLabel.x}
+    y={layout.yLabel.y}
+    text-anchor="middle"
+    transform={`rotate(-90 ${layout.yLabel.x} ${layout.yLabel.y})`}
+  >
+    {layout.yLabel.text}
+  </text>
+  {
+    layout.marks.map(
+      (mark) =>
+        mark.label?.leader && (
+          <line
+            class="leader"
+            x1={mark.cx}
+            y1={mark.cy}
+            x2={mark.label.anchor === 'start' ? mark.label.x - 3 : mark.label.anchor === 'end' ? mark.label.x + 3 : mark.label.x}
+            y2={mark.label.anchor === 'middle'
+              ? mark.label.y > mark.cy
+                ? mark.label.y - layout.font - 3
+                : mark.label.y + 3
+              : mark.label.y - layout.font * 0.35}
+          ></line>
+        ),
+    )
+  }
+  {
+    layout.marks.map((mark) => (
+      <g class="mark" data-mark data-series={mark.series} data-tip={JSON.stringify(mark.tip)}>
+        <circle class="ring" cx={mark.cx} cy={mark.cy} r={mark.r + 1.75}></circle>
+        <circle
+          class:list={['dot', `s-${mark.swatch}`]}
+          cx={mark.cx}
+          cy={mark.cy}
+          r={mark.r}
+          stroke-width={mark.swatch === 'hollow' ? 2 : 0}
+        ></circle>
+        {mark.label && (
+          <text class="point-label" x={mark.label.x} y={mark.label.y} text-anchor={mark.label.anchor} aria-hidden="true">
+            {mark.label.text}
+          </text>
+        )}
+        <circle class="hit" cx={mark.cx} cy={mark.cy} r={mark.hitR} tabindex="0" role="img" aria-label={mark.aria}></circle>
+      </g>
+    ))
+  }
+</svg>
